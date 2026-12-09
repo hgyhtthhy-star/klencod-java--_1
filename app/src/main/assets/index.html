@@ -1,0 +1,1099 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>الموحدة PRO - حجز الجواز العراقي</title>
+<style>
+  :root {
+    --primary: #1FAE8A;
+    --primary-dark: #21786B;
+    --bg: #f4f7f6;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --danger: #ef4444;
+    --warning: #f59e0b;
+    --info: #3b82f6;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, 'Segoe UI', Tahoma, Arial, sans-serif; }
+  body { background: var(--bg); color: var(--text); padding-bottom: 78px; direction: rtl; }
+  .topbar {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+    color: #fff; padding: 14px 16px; position: sticky; top: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    box-shadow: 0 4px 14px rgba(31,174,138,0.25);
+  }
+  .topbar h1 { font-size: 17px; font-weight: 800; }
+  .topbar small { font-size: 11px; opacity: 0.9; display: block; }
+  .proxy-pill {
+    font-size: 11px; font-weight: 700; padding: 5px 10px; border-radius: 20px;
+    background: rgba(255,255,255,0.18); color: #fff; cursor: pointer;
+  }
+  .container { max-width: 780px; margin: 0 auto; padding: 14px; }
+  .page { display: none; }
+  .page.active { display: block; }
+  .card {
+    background: var(--card); border-radius: 16px; padding: 16px; margin-bottom: 14px;
+    border: 1px solid var(--border); box-shadow: 0 3px 12px rgba(0,0,0,0.03);
+  }
+  .card-title { font-size: 15px; font-weight: 800; color: var(--primary-dark); margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+  .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+  .stat-box {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+    color: #fff; border-radius: 14px; padding: 12px 10px; text-align: center;
+  }
+  .stat-box.green { background: linear-gradient(135deg, #10b981 0%, #059669 100%); }
+  .stat-box.blue { background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); }
+  .stat-box h3 { font-size: 20px; font-weight: 800; }
+  .stat-box span { font-size: 11px; opacity: 0.92; }
+
+  label { display: block; font-size: 12.5px; font-weight: 700; color: #334155; margin-bottom: 5px; }
+  input, select, textarea {
+    width: 100%; padding: 11px 12px; border: 1.5px solid var(--border); border-radius: 11px;
+    font-size: 14px; background: #f8fafc; color: var(--text); margin-bottom: 10px;
+  }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); background: #fff; }
+  select:disabled { background: #eef2f6; color: #94a3b8; }
+
+  .btn {
+    width: 100%; padding: 12px 16px; border: none; border-radius: 12px; font-size: 14px;
+    font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .btn-primary { background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%); color: #fff; }
+  .btn-primary:disabled { background: #cbd5e1; cursor: not-allowed; }
+  .btn-orange { background: linear-gradient(135deg, #f97316 0%, #ea580c 100%); color: #fff; }
+  .btn-orange:disabled { background: #cbd5e1; }
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-outline { background: #fff; color: var(--primary-dark); border: 1.5px solid var(--primary); }
+  .btn-sm { width: auto; padding: 6px 12px; font-size: 12px; border-radius: 9px; }
+
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .session-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 11px; border: 1px solid var(--border); border-radius: 12px; margin-bottom: 8px; background: #fbfdfc;
+  }
+  .session-item strong { color: var(--primary-dark); font-size: 14px; display: block; }
+  .session-item span { font-size: 12px; color: var(--muted); }
+
+  .alert { padding: 11px 13px; border-radius: 11px; font-size: 13px; font-weight: 700; margin-top: 10px; display: none; }
+  .alert.show { display: block; }
+  .alert-success { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
+  .alert-error { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+  .alert-info { background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; }
+
+  .step-badge {
+    display: inline-flex; width: 22px; height: 22px; border-radius: 50%; background: var(--primary);
+    color: #fff; align-items: center; justify-content: center; font-size: 12px; font-weight: 800;
+  }
+
+  /* Bottom Navigation */
+  .bottom-nav {
+    position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid var(--border);
+    display: grid; grid-template-columns: repeat(5, 1fr); z-index: 200; padding: 6px 2px;
+    box-shadow: 0 -4px 16px rgba(0,0,0,0.05);
+  }
+  .nav-btn {
+    background: none; border: none; color: var(--muted); font-size: 10.5px; font-weight: 700;
+    display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 4px 2px; cursor: pointer;
+  }
+  .nav-btn.active { color: var(--primary); }
+  .nav-btn .ico { font-size: 17px; }
+
+  /* Booking Receipt Card */
+  .receipt-card {
+    max-width: 380px; margin: 12px auto; background: #F4F4F4; border-radius: 22px; padding: 16px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.12); border: 1px solid #e5e7eb;
+  }
+  .receipt-inner { background: #fff; border-radius: 14px; padding: 16px; }
+  .receipt-head { display: flex; align-items: center; gap: 10px; border-bottom: 1px solid #eee; padding-bottom: 12px; margin-bottom: 12px; }
+  .receipt-icon { width: 40px; height: 40px; border-radius: 10px; background: #E6F6F3; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+  .receipt-row { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 13px; }
+  .receipt-row span { color: #64748b; font-weight: 600; }
+  .receipt-row strong { color: #0f172a; }
+  .receipt-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px; margin-bottom: 8px; }
+  .receipt-box small { color: var(--primary-dark); font-weight: 800; display: block; margin-bottom: 2px; }
+  .receipt-box div { font-size: 13px; font-weight: 700; }
+  .qr-wrap { text-align: center; margin-top: 12px; padding-top: 10px; border-top: 1px dashed #cbd5e1; }
+  .qr-wrap canvas { border: 6px solid #fff; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); }
+
+  .person-box { border: 1.5px solid #cbd5e1; border-radius: 14px; padding: 12px; margin-bottom: 12px; background: #fff; }
+  .person-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .badge { padding: 3px 9px; border-radius: 20px; font-size: 11px; font-weight: 800; background: #e0f2fe; color: #0369a1; }
+  .badge.main { background: #dcfce7; color: #166534; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div>
+    <h1>🛂 الموحدة PRO v6</h1>
+    <small>نظام حجز الجواز العراقي الإلكتروني (تطبيق مستقل)</small>
+  </div>
+  <div id="proxyStatusPill" class="proxy-pill" onclick="switchPage('settings')">🟡 بدون بروكسي</div>
+</div>
+
+<div class="container">
+
+  <!-- 1. لوحة التحكم والجلسات -->
+  <div id="page-home" class="page active">
+    <div class="stats-grid">
+      <div class="stat-box"><h3 id="statSessions">0</h3><span>الجلسات النشطة</span></div>
+      <div class="stat-box green"><h3 id="statBookings">0</h3><span>حجوزات منفذة</span></div>
+      <div class="stat-box blue"><h3>49</h3><span>دائرة جوازات</span></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📱 إضافة جلسة جديدة (OTP)</div>
+      <label>رقم الموبايل</label>
+      <input type="tel" id="otpPhone" placeholder="07xxxxxxxx" dir="ltr">
+      <button class="btn btn-primary" id="btnSendOtp" onclick="sendOtp()">إرسال رمز التحقق OTP</button>
+
+      <div id="otpVerifyBox" style="display:none; margin-top:12px; padding-top:12px; border-top:1px dashed #cbd5e1;">
+        <label>أدخل رمز OTP الواصل على الهاتف</label>
+        <input type="text" id="otpCode" placeholder="******" dir="ltr" style="text-align:center; font-size:18px; letter-spacing:4px;">
+        <button class="btn btn-primary" id="btnVerifyOtp" onclick="verifyOtp()">✅ تأكيد وحفظ الجلسة</button>
+      </div>
+      <div id="homeAlert" class="alert"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title" style="justify-content:space-between;">
+        <span>👥 الجلسات المحفوظة</span>
+        <button class="btn btn-outline btn-sm" onclick="switchPage('settings')">📂 استيراد / تصدير</button>
+      </div>
+      <div id="sessionsList"></div>
+    </div>
+  </div>
+
+  <!-- 2. واجهة الحجز والحجز المستمر -->
+  <div id="page-booking" class="page">
+    <div class="card">
+      <div class="card-title"><span class="step-badge">1</span> اختر رقم الجلسة</div>
+      <select id="bookPhone" onchange="onBookPhoneChange()">
+        <option value="">-- اختر رقم الجلسة --</option>
+      </select>
+
+      <div class="card-title"><span class="step-badge">2</span> اختر المحافظة</div>
+      <select id="bookProvince" disabled onchange="onBookProvinceChange()">
+        <option value="">-- اختر المحافظة --</option>
+      </select>
+
+      <div class="card-title"><span class="step-badge">3</span> اختر دائرة الجوازات</div>
+      <select id="bookOffice" disabled onchange="onBookOfficeChange()">
+        <option value="">اختر المحافظة أولاً...</option>
+      </select>
+
+      <div class="card-title"><span class="step-badge">4</span> اختر التاريخ المتاح</div>
+      <select id="bookDay" disabled onchange="onBookDayChange()">
+        <option value="">اختر الدائرة أولاً...</option>
+      </select>
+
+      <div class="card-title"><span class="step-badge">5</span> اختر الساعة</div>
+      <select id="bookSlot" disabled>
+        <option value="">اختر التاريخ أولاً...</option>
+      </select>
+
+      <button class="btn btn-primary" id="btnBookNow" disabled onclick="submitSingleBooking()">🚀 تأكيد الحجز وتنفيذه الآن</button>
+      <div style="height:8px;"></div>
+      <button class="btn btn-orange" id="btnToggleCont" disabled onclick="toggleContinuousPanel()">⚡ إعدادات الحجز المستمر (قناص المواعيد)</button>
+
+      <div id="continuousPanel" style="display:none; margin-top:12px; padding:12px; background:#fff7ed; border:1px solid #fed7aa; border-radius:12px;">
+        <div class="card-title" style="color:#c2410c;">⚙️ الحجز المستمر التلقائي</div>
+        <div class="row-2">
+          <div>
+            <label>التاريخ المستهدف</label>
+            <input type="date" id="contDate">
+          </div>
+          <div>
+            <label>الفاصل (ثواني)</label>
+            <input type="number" id="contInterval" value="4" min="1">
+          </div>
+        </div>
+        <label>عدد المحاولات (0 = غير محدود)</label>
+        <input type="number" id="contMaxAttempts" value="0" min="0">
+        <label>اختر الأوقات المستهدفة (اضغط لتحديد متعدد)</label>
+        <select id="contSlotsSelect" multiple style="height:130px;"></select>
+        <button class="btn btn-primary" id="btnStartCont" onclick="startContinuous()">▶️ ابدأ الحجز المستمر</button>
+        <button class="btn btn-danger" id="btnStopCont" style="display:none; margin-top:8px;" onclick="stopContinuous()">⏹️ إيقاف المحاولات</button>
+      </div>
+
+      <div id="bookingAlert" class="alert"></div>
+    </div>
+  </div>
+
+  <!-- 3. إدارة بيانات المواطن والعائلة -->
+  <div id="page-citizen" class="page">
+    <div class="card">
+      <div class="card-title">🪪 بيانات المواطن الأساسي والعائلة</div>
+      <label>اختر رقم الجلسة</label>
+      <select id="citPhone" onchange="loadCitizenForm()">
+        <option value="">-- اختر رقم الجلسة --</option>
+      </select>
+
+      <div id="citizenFormWrap" style="display:none;">
+        <div class="row-2">
+          <div><label>الاسم الأول *</label><input id="cName"></div>
+          <div><label>اسم الأب *</label><input id="cName2"></div>
+          <div><label>اسم الجد *</label><input id="cName3"></div>
+          <div><label>اللقب *</label><input id="cSurname" value="-"></div>
+          <div><label>اسم الأم *</label><input id="cMother"></div>
+          <div><label>تاريخ الميلاد *</label><input type="date" id="cDob" value="1995-01-01"></div>
+          <div>
+            <label>الجنس</label>
+            <select id="cGender"><option value="0">ذكر</option><option value="1">أنثى</option></select>
+          </div>
+          <div><label>الرقم الوطني</label><input id="cNid" dir="ltr"></div>
+        </div>
+
+        <label>عدد أفراد العائلة (الحد الأقصى 9)</label>
+        <select id="cFamCount" onchange="renderFamilyInputs()">
+          <option value="0">بدون أفراد (0)</option>
+          <option value="1">1 فرد</option>
+          <option value="2">2 أفراد</option>
+          <option value="3">3 أفراد</option>
+          <option value="4">4 أفراد</option>
+          <option value="5">5 أفراد</option>
+          <option value="6">6 أفراد</option>
+          <option value="7">7 أفراد</option>
+          <option value="8">8 أفراد</option>
+          <option value="9">9 أفراد</option>
+        </select>
+
+        <div id="familyInputsArea"></div>
+        <button class="btn btn-primary" onclick="saveCitizenForm()">💾 حفظ بيانات المواطن والعائلة</button>
+        <div id="citizenAlert" class="alert"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. الإدخال الجماعي السريع -->
+  <div id="page-bulk" class="page">
+    <div class="card">
+      <div class="card-title">👥 الإدخال الجماعي لبيانات الأفراد</div>
+      <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">
+        أول شخص = <b>المواطن الأساسي</b>، والبقية = <b>أفراد العائلة</b> تلقائياً.
+      </p>
+      <label>الصق نص البيانات هنا</label>
+      <textarea id="bulkText" rows="8" placeholder="الاسم علي احمد علي&#10;الام نوره علي&#10;الرقم الوطني 199512345678&#10;1995-05-05&#10;&#10;الاسم سارة علي احمد&#10;الام زهراء حسن&#10;الرقم الوطني 201812345678&#10;2018-03-10"></textarea>
+      <button class="btn btn-primary" onclick="parseBulkText()">⚡ تقسيم وتعبئة الأفراد</button>
+    </div>
+
+    <div id="bulkPreviewSection" style="display:none;">
+      <div class="card">
+        <label>اختر الجلسة لحفظ البيانات فيها</label>
+        <select id="bulkTargetSession"></select>
+        <div id="bulkCardsList"></div>
+        <button class="btn btn-primary" onclick="saveBulkToSession()">💾 حفظ الأساسي + الأفراد في الجلسة</button>
+        <div id="bulkAlert" class="alert"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. الاستعلام والإعدادات -->
+  <div id="page-query" class="page">
+    <div class="card">
+      <div class="card-title">🔍 الاستعلام عن الحجوزات الرسمية</div>
+      <label>اختر رقم الجلسة</label>
+      <select id="queryPhone">
+        <option value="">-- اختر رقم الجلسة --</option>
+      </select>
+      <div class="row-2">
+        <button class="btn btn-primary" onclick="fetchUserBookings(false)">🕒 آخر حجز</button>
+        <button class="btn btn-outline" onclick="fetchUserBookings(true)">📋 عرض كل الحجوزات</button>
+      </div>
+      <div id="queryAlert" class="alert"></div>
+    </div>
+    <div id="bookingsResultArea"></div>
+  </div>
+
+  <!-- 6. الإعدادات والبروكسي والنسخ الاحتياطي -->
+  <div id="page-settings" class="page">
+    <div class="card">
+      <div class="card-title">🛡️ إعدادات البروكسي</div>
+      <label>رابط البروكسي (HTTP)</label>
+      <input id="setProxyUrl" placeholder="http://user:pass@host:port" dir="ltr">
+      <div style="display:flex; align-items:center; gap:8px; margin-bottom:12px;">
+        <input type="checkbox" id="setProxyEnabled" style="width:20px; height:20px; margin:0;">
+        <label style="margin:0;">تفعيل البروكسي في جميع الطلبات</label>
+      </div>
+      <button class="btn btn-primary" onclick="saveAppSettings()">💾 حفظ إعدادات البروكسي والتوكن</button>
+      <div id="settingsAlert" class="alert"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🔑 مفتاح Firebase AppCheck</div>
+      <textarea id="setFirebaseToken" rows="3" dir="ltr" style="font-size:11px;"></textarea>
+      <button class="btn btn-outline" onclick="saveAppSettings()">تحديث المفتاح</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📂 استيراد وتصدير ملف الجلسات (JSON)</div>
+      <label>تصدير الجلسات الحالية</label>
+      <button class="btn btn-outline" onclick="exportSessionsJson()">📋 نسخ JSON الجلسات للحافظة</button>
+      <div style="height:12px;"></div>
+      <label>استيراد ودمج جلسات (الصق محتوى JSON)</label>
+      <textarea id="importJsonBox" rows="4" dir="ltr" placeholder='{"07700000000": {"token": "...", "payload": {}}}'></textarea>
+      <button class="btn btn-primary" onclick="importSessionsJson()">📥 دمج الجلسات</button>
+    </div>
+
+    <div class="card" style="text-align:center;">
+      <p style="font-size:13px; font-weight:700; color:var(--primary-dark);">الموحدة PRO v6 - نسخة أندرويد المستقلة</p>
+      <button class="btn btn-outline btn-sm" style="margin-top:8px;" onclick="if(window.AndroidBridge) AndroidBridge.openTelegram('@VIP_12ii')">تواصل مع المطور @VIP_12ii</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- الشريط السفلي -->
+<div class="bottom-nav">
+  <button class="nav-btn active" id="nav-home" onclick="switchPage('home')"><span class="ico">🏠</span><span>الرئيسية</span></button>
+  <button class="nav-btn" id="nav-booking" onclick="switchPage('booking')"><span class="ico">📅</span><span>الحجز</span></button>
+  <button class="nav-btn" id="nav-citizen" onclick="switchPage('citizen')"><span class="ico">🪪</span><span>البيانات</span></button>
+  <button class="nav-btn" id="nav-bulk" onclick="switchPage('bulk')"><span class="ico">👥</span><span>جماعي</span></button>
+  <button class="nav-btn" id="nav-query" onclick="switchPage('query')"><span class="ico">🔍</span><span>الاستعلام</span></button>
+</div>
+
+<script>
+const PROVINCES_MAP = {
+  kirkuk: "كركوك", ninawa: "نينوى", duhok: "دهوك", erbil: "أربيل",
+  sulaymaniyah: "السليمانية", salahaddin: "صلاح الدين", diyala: "ديالى",
+  diwaniyah: "الديوانية", muthanna: "المثنى", thiqar: "ذي قار",
+  maysan: "ميسان", wasit: "واسط", babylon: "بابل", anbar: "الأنبار",
+  basra: "البصرة", najaf: "النجف", karbala: "كربلاء", baghdad: "بغداد"
+};
+
+const OFFICES = {
+  kirkuk: {name: "جوازات كركوك", uuid: "9becb301-c147-4f8f-a238-415a7a0a0052", province: "kirkuk"},
+  hawija: {name: "جوازات الحويجة", uuid: "c7a9b7ce-0b15-4908-aa87-d290d61c890c", province: "kirkuk"},
+  ninawa_aysar: {name: "جوازات الموصل الأيسر", uuid: "0269ca9c-2e8a-49e4-bd3e-ca15ad2a7a8c", province: "ninawa"},
+  ninawa_ayman: {name: "جوازات الموصل الأيمن", uuid: "808a4e00-19ef-43c4-a2f5-5683a1c65d5a", province: "ninawa"},
+  duhok: {name: "جوازات دهوك", uuid: "14870d3e-ffb1-4b6f-9416-c42ee3087f10", province: "duhok"},
+  zakho: {name: "جوازات زاخو", uuid: "4d1976ca-d9bb-4431-9521-bece073a5513", province: "duhok"},
+  akra: {name: "جوازات عقرة", uuid: "a03c017c-32ea-48e3-a8e6-c786d39753d4", province: "duhok"},
+  erbil_second: {name: "جوازات أربيل الثاني", uuid: "b170e523-7362-4ab6-a19b-2d8142f8f9e2", province: "erbil"},
+  erbil_central: {name: "جوازات أربيل مركزي", uuid: "113c33ab-3214-4232-a1ba-a6f6af6db31d", province: "erbil"},
+  soran: {name: "جوازات سوران", uuid: "5f0613f5-647d-4855-a949-6e8424b780c7", province: "erbil"},
+  koya: {name: "جوازات كويه", uuid: "68f39908-b0b8-42af-8118-029dd1075f56", province: "erbil"},
+  sulaymaniyah_first: {name: "جوازات السليمانية الأول", uuid: "7500d4dd-a05c-4d39-9c35-b6e8703ba7e6", province: "sulaymaniyah"},
+  jamjamal: {name: "جوازات جمجمال", uuid: "ef3b8bd3-3a3f-4db7-a548-2f03c9ad68a2", province: "sulaymaniyah"},
+  halabja: {name: "جوازات حلبجة", uuid: "b0223270-f9fb-4e15-b98f-838543cf8148", province: "sulaymaniyah"},
+  rania: {name: "جوازات رانية", uuid: "1e33b2dc-ef82-4062-a48b-3d2d35725374", province: "sulaymaniyah"},
+  kalar: {name: "جوازات كلار", uuid: "67d858ba-eb8a-4be0-b827-e9135a37273d", province: "sulaymaniyah"},
+  balad: {name: "جوازات بلد", uuid: "71ef5ea9-f237-41fb-a617-b31607ccec8f", province: "salahaddin"},
+  tikrit: {name: "جوازات تكريت", uuid: "85f7a8be-ac2e-452c-baec-2e604661942a", province: "salahaddin"},
+  samarra: {name: "جوازات سامراء", uuid: "fc20e9d4-6ce7-4b16-afd3-b248e0040cde", province: "salahaddin"},
+  diyala: {name: "جوازات ديالى", uuid: "c486b816-0856-4912-929d-2a7eb085491a", province: "diyala"},
+  diwaniyah: {name: "جوازات الديوانية", uuid: "39218002-9fc4-4d5b-a276-44e3b2e8b3c9", province: "diwaniyah"},
+  samawah: {name: "جوازات السماوة", uuid: "549ebb49-2767-4c14-bccf-1d205220e4e5", province: "muthanna"},
+  suq_alshuyukh: {name: "جوازات سوق الشيوخ", uuid: "875d8cf1-cb04-4fe7-90d2-bd7dbf65d58a", province: "thiqar"},
+  rifai: {name: "جوازات الرفاعي", uuid: "c6347c00-c6b8-452b-864b-6385fdf5ddf2", province: "thiqar"},
+  shatrah: {name: "جوازات الشطرة", uuid: "bf036813-12e2-47e1-bdc8-9d18f093ab18", province: "thiqar"},
+  nasiriyah: {name: "جوازات الناصرية", uuid: "c5c7063f-b274-449d-b23a-d033b0eea6ab", province: "thiqar"},
+  amarah: {name: "جوازات ميسان العمارة", uuid: "bf9c9d5b-b49f-4e2c-867e-7fa074965ab7", province: "maysan"},
+  suwayrah: {name: "جوازات الصويرة", uuid: "d1451fb5-0712-4e6b-9a5c-6c51672fc381", province: "wasit"},
+  kut: {name: "جوازات الكوت", uuid: "0667570a-a3cb-4c4e-aa66-40d7e68b436d", province: "wasit"},
+  hillah: {name: "جوازات الحلة", uuid: "cbc96252-d876-48f5-a804-6c21b21c786b", province: "babylon"},
+  qasim: {name: "جوازات القاسم", uuid: "f81cd3c8-3d79-4d20-bd4b-5d9e194c987a", province: "babylon"},
+  ramadi: {name: "جوازات الرمادي", uuid: "e8e59eb7-dbef-4fd5-a0f4-0ba02f1d89cd", province: "anbar"},
+  fallujah: {name: "جوازات الفلوجة", uuid: "ecde3da2-e982-4da3-9a8b-4dea76d62d55", province: "anbar"},
+  anah: {name: "جوازات عنه", uuid: "fcf9b97e-a171-4a08-a1c0-58797016902e", province: "anbar"},
+  jubailah: {name: "جوازات الجبيلة", uuid: "c6642f30-13b2-4442-b210-2ee3f408fa4f", province: "basra"},
+  zubayr: {name: "جوازات الزبير", uuid: "1e779973-eb94-4c0d-b49d-c2d5aed95387", province: "basra"},
+  tuwaisah: {name: "جوازات الطويسة", uuid: "4ed15748-2b7d-458d-bead-6c53043ecac1", province: "basra"},
+  qurnah: {name: "جوازات القرنة", uuid: "a122584f-6ac4-4c21-bf54-276763e7127a", province: "basra"},
+  kufah: {name: "جوازات الكوفة", uuid: "ff795933-42e2-4ab7-9a67-e654a352b5a8", province: "najaf"},
+  mishkhab: {name: "جوازات المشخاب", uuid: "aa19393e-547d-4552-ba18-b830606cacdd", province: "najaf"},
+  najaf_central: {name: "جوازات النجف المركز", uuid: "c6970be6-3262-4021-8923-0485f9a08d49", province: "najaf"},
+  karbala: {name: "جوازات كربلاء المقدسة", uuid: "10f68fd2-7092-4d31-9da0-534278281c49", province: "karbala"},
+  hindiyah: {name: "جوازات الهندية", uuid: "0028852d-607d-4577-89ad-adcb0fe5fc2c", province: "karbala"},
+  adhamiyah: {name: "جوازات الأعظمية", uuid: "db1be20f-4798-4b11-9490-00e5f0ddc57b", province: "baghdad"},
+  rusafa_zayuna: {name: "جوازات الرصافة - زيونة", uuid: "45e44e1d-ce81-4502-867b-afaea258a027", province: "baghdad"},
+  sulaikh: {name: "جوازات الصليخ", uuid: "ce823f16-d063-447b-8ebc-c1320b8183d2", province: "baghdad"},
+  kadhimiya: {name: "جوازات الكاظمية", uuid: "eed54427-a005-471a-9a5b-307924ccebfc", province: "baghdad"},
+  karrada: {name: "جوازات الكرادة", uuid: "d67090fd-3b14-4cf8-aa40-0211e5c610d2", province: "baghdad"},
+  karkh_alawi: {name: "جوازات الكرخ - العلاوي", uuid: "04105da6-9e31-497a-b310-e150822fcf58", province: "baghdad"},
+  mahmudiyah: {name: "جوازات المحمودية", uuid: "e1c6e360-1317-48de-9828-5d39aa15a955", province: "baghdad"},
+  mansour: {name: "جوازات المنصور", uuid: "d27f8399-0f02-4b0a-9221-c5cfb0910313", province: "baghdad"},
+  sadr_city_first: {name: "جوازات مدينة الصدر الأول (صباحي)", uuid: "ac50b4f9-4bb9-416b-85a1-c9c5507808f0", province: "baghdad"},
+  sadr_city_second: {name: "جوازات مدينة الصدر الثاني (مسائي)", uuid: "1afcb050-d831-46f8-8d86-5c9b38a25686", province: "baghdad"}
+};
+
+let appState = {
+  sessions: {},
+  records: [],
+  firebase_token: "",
+  proxy_url: "",
+  proxy_enabled: false
+};
+
+const pendingCallbacks = {};
+window.__onNativeResponse = function(id, jsonStr) {
+  if (pendingCallbacks[id]) {
+    const fn = pendingCallbacks[id];
+    delete pendingCallbacks[id];
+    try { fn(JSON.parse(jsonStr)); } catch(e) { fn({ ok: false, error: "JSON parse error" }); }
+  }
+};
+
+function nativeFetch(method, path, token, body, contentType, useProxy = true) {
+  return new Promise(resolve => {
+    const cbId = "cb_" + Date.now() + "_" + Math.random().toString(16).slice(2);
+    pendingCallbacks[cbId] = resolve;
+    if (window.AndroidBridge) {
+      AndroidBridge.apiRequest(cbId, method, path, token || "", body || "", contentType || "", useProxy);
+    } else {
+      resolve({ ok: false, error: "AndroidBridge غير متوفر" });
+    }
+  });
+}
+
+function showAlert(elId, type, msg) {
+  const el = document.getElementById(elId);
+  el.className = "alert show alert-" + type;
+  el.innerHTML = msg;
+}
+
+function persistSessions() {
+  if (window.AndroidBridge) AndroidBridge.saveSessions(JSON.stringify(appState.sessions));
+  refreshAllDropdowns();
+}
+
+function persistRecords() {
+  if (window.AndroidBridge) AndroidBridge.saveRecords(JSON.stringify(appState.records));
+  document.getElementById("statBookings").textContent = appState.records.length;
+}
+
+function switchPage(pageName) {
+  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+  document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+  const target = document.getElementById("page-" + pageName);
+  if (target) target.classList.add("active");
+  const nav = document.getElementById("nav-" + pageName);
+  if (nav) nav.classList.add("active");
+}
+
+function refreshAllDropdowns() {
+  const phones = Object.keys(appState.sessions);
+  document.getElementById("statSessions").textContent = phones.length;
+  document.getElementById("statBookings").textContent = appState.records.length;
+
+  const listEl = document.getElementById("sessionsList");
+  if (!phones.length) {
+    listEl.innerHTML = '<p style="text-align:center;color:#94a3b8;padding:12px;">لا توجد جلسات مضافة بعد.</p>';
+  } else {
+    listEl.innerHTML = phones.map(p => {
+      const s = appState.sessions[p] || {};
+      const name = (s.payload && s.payload.citizen_name)
+        ? `${s.payload.citizen_name} ${s.payload.citizen_surname || ''} (${(s.payload.family_members || []).length} أفراد)`
+        : "⚠️ بدون بيانات مواطن";
+      return `<div class="session-item">
+        <div><strong dir="ltr">${p}</strong><span>${name}</span></div>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-outline btn-sm" onclick="editSessionCitizen('${p}')">تعديل</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteSession('${p}')">حذف</button>
+        </div>
+      </div>`;
+    }).join("");
+  }
+
+  ["bookPhone", "citPhone", "bulkTargetSession", "queryPhone"].forEach(id => {
+    const sel = document.getElementById(id);
+    const oldVal = sel.value;
+    sel.innerHTML = '<option value="">-- اختر رقم الجلسة --</option>';
+    phones.forEach(p => {
+      const s = appState.sessions[p] || {};
+      const label = (s.payload && s.payload.citizen_name) ? `${p} - ${s.payload.citizen_name}` : p;
+      sel.innerHTML += `<option value="${p}">${label}</option>`;
+    });
+    if (phones.includes(oldVal)) sel.value = oldVal;
+  });
+}
+
+function editSessionCitizen(phone) {
+  switchPage("citizen");
+  document.getElementById("citPhone").value = phone;
+  loadCitizenForm();
+}
+
+function deleteSession(phone) {
+  if (!confirm("حذف الجلسة " + phone + "؟")) return;
+  delete appState.sessions[phone];
+  persistSessions();
+}
+
+// OTP Flow
+async function sendOtp() {
+  const phone = document.getElementById("otpPhone").value.trim();
+  if (!phone) { showAlert("homeAlert", "error", "أدخل رقم الهاتف أولاً"); return; }
+  const btn = document.getElementById("btnSendOtp");
+  btn.disabled = true; btn.textContent = "⏳ جاري الإرسال...";
+  const res = await nativeFetch("POST", "/v3/api/auth/otp", "", "phone_number=" + encodeURIComponent(phone));
+  btn.disabled = false; btn.textContent = "إرسال رمز التحقق OTP";
+  if (res.ok || res.status === 200 || res.status === 201) {
+    document.getElementById("otpVerifyBox").style.display = "block";
+    showAlert("homeAlert", "success", "✅ تم إرسال رمز OTP إلى " + phone);
+  } else {
+    showAlert("homeAlert", "error", "❌ فشل الإرسال: " + (res.error || res.body || res.status));
+  }
+}
+
+async function verifyOtp() {
+  const phone = document.getElementById("otpPhone").value.trim();
+  const otp = document.getElementById("otpCode").value.trim();
+  if (!phone || !otp) { showAlert("homeAlert", "error", "أدخل رقم الهاتف ورمز OTP"); return; }
+  const btn = document.getElementById("btnVerifyOtp");
+  btn.disabled = true; btn.textContent = "⏳ جاري التحقق...";
+  const body = "phone_number=" + encodeURIComponent(phone) + "&otp=" + encodeURIComponent(otp);
+  const res = await nativeFetch("POST", "/v3/api/auth/login", "", body);
+  btn.disabled = false; btn.textContent = "✅ تأكيد وحفظ الجلسة";
+  try {
+    const data = JSON.parse(res.body || "{}");
+    if (data.data && data.data.token) {
+      appState.sessions[phone] = { token: data.data.token, payload: {} };
+      persistSessions();
+      document.getElementById("otpVerifyBox").style.display = "none";
+      document.getElementById("otpCode").value = "";
+      showAlert("homeAlert", "success", "✅ تم تسجيل الدخول وحفظ الجلسة للرقم " + phone);
+    } else {
+      showAlert("homeAlert", "error", "❌ فشل التحقق: " + (data.message || res.body || "رمز خاطئ"));
+    }
+  } catch (e) {
+    showAlert("homeAlert", "error", "❌ خطأ في قراءة الرد");
+  }
+}
+
+// Booking Flow
+let currentSlotsMap = {};
+let contTimer = null;
+let contAttempts = 0;
+
+function initProvinces() {
+  const sel = document.getElementById("bookProvince");
+  for (const [k, v] of Object.entries(PROVINCES_MAP)) {
+    sel.innerHTML += `<option value="${k}">${v}</option>`;
+  }
+}
+
+function onBookPhoneChange() {
+  const phone = document.getElementById("bookPhone").value;
+  const provSel = document.getElementById("bookProvince");
+  provSel.disabled = !phone;
+  document.getElementById("bookOffice").disabled = true;
+  document.getElementById("bookDay").disabled = true;
+  document.getElementById("bookSlot").disabled = true;
+  document.getElementById("btnBookNow").disabled = true;
+  document.getElementById("btnToggleCont").disabled = !phone;
+}
+
+function onBookProvinceChange() {
+  const prov = document.getElementById("bookProvince").value;
+  const offSel = document.getElementById("bookOffice");
+  offSel.innerHTML = '<option value="">-- اختر الدائرة --</option>';
+  if (!prov) { offSel.disabled = true; return; }
+  for (const [k, v] of Object.entries(OFFICES)) {
+    if (v.province === prov) {
+      offSel.innerHTML += `<option value="${k}">${v.name}</option>`;
+    }
+  }
+  offSel.disabled = false;
+  document.getElementById("bookDay").disabled = true;
+  document.getElementById("bookSlot").disabled = true;
+}
+
+function populateContinuousSlots(officeId) {
+  const slots = officeId === "ninawa_aysar"
+    ? ["3:00 PM","3:30 PM","4:00 PM","4:30 PM","5:00 PM","5:30 PM","6:00 PM","6:30 PM","7:00 PM","7:30 PM","8:00 PM","8:30 PM","9:00 PM"]
+    : ["8:00 AM","8:30 AM","9:00 AM","9:30 AM","10:00 AM","10:30 AM","11:00 AM","11:30 AM","12:00 PM","12:30 PM","1:00 PM","1:30 PM"];
+  const sel = document.getElementById("contSlotsSelect");
+  sel.innerHTML = slots.map(s => `<option value="${s}">${s.replace("AM","ص").replace("PM","م")}</option>`).join("");
+}
+
+async function onBookOfficeChange() {
+  const phone = document.getElementById("bookPhone").value;
+  const officeId = document.getElementById("bookOffice").value;
+  if (!phone || !officeId) return;
+  populateContinuousSlots(officeId);
+  document.getElementById("btnToggleCont").disabled = false;
+
+  const daySel = document.getElementById("bookDay");
+  daySel.disabled = true;
+  daySel.innerHTML = '<option>⏳ جاري جلب الأيام المتاحة...</option>';
+  const token = appState.sessions[phone].token;
+  const res = await nativeFetch("GET", `/booking/api/available_days?office_uuid=${OFFICES[officeId].uuid}`, token);
+  try {
+    const json = JSON.parse(res.body || "{}");
+    let items = json.data || [];
+    if (!Array.isArray(items) && items.days) items = items.days;
+    const days = items.filter(d => d && d.available && d.day).map(d => d.day);
+    if (days.length) {
+      daySel.innerHTML = '<option value="">-- اختر اليوم --</option>' + days.map(d => `<option value="${d}">📅 ${d}</option>`).join("");
+      daySel.disabled = false;
+    } else {
+      daySel.innerHTML = '<option>❌ لا توجد أيام متاحة حالياً</option>';
+    }
+  } catch (e) {
+    daySel.innerHTML = '<option>❌ خطأ في الاتصال</option>';
+  }
+}
+
+async function onBookDayChange() {
+  const phone = document.getElementById("bookPhone").value;
+  const officeId = document.getElementById("bookOffice").value;
+  const day = document.getElementById("bookDay").value;
+  if (!phone || !officeId || !day) return;
+
+  document.getElementById("contDate").value = day;
+  const slotSel = document.getElementById("bookSlot");
+  slotSel.disabled = true;
+  slotSel.innerHTML = '<option>⏳ جاري جلب الأوقات...</option>';
+  const token = appState.sessions[phone].token;
+  const res = await nativeFetch("GET", `/booking/api/slots?office_uuid=${OFFICES[officeId].uuid}&date=${encodeURIComponent(day)}`, token);
+  try {
+    const json = JSON.parse(res.body || "{}");
+    let items = json.data || [];
+    if (!Array.isArray(items) && items.slots) items = items.slots;
+    const valid = items.filter(s => s && s.status === "available" && parseInt(s.available_capacity || 0) > 0);
+    currentSlotsMap = {};
+    if (valid.length) {
+      slotSel.innerHTML = '<option value="">-- حدد الساعة --</option>';
+      valid.forEach((s, idx) => {
+        const key = String(idx + 1);
+        currentSlotsMap[key] = s.start_time;
+        const t = (s.start_time || "").slice(11, 16);
+        slotSel.innerHTML += `<option value="${key}">🕐 ${t} | المقاعد: ${s.available_capacity}</option>`;
+      });
+      slotSel.disabled = false;
+      document.getElementById("btnBookNow").disabled = false;
+    } else {
+      slotSel.innerHTML = '<option>❌ الأوقات ممتلئة</option>';
+    }
+  } catch (e) {
+    slotSel.innerHTML = '<option>❌ خطأ في الاتصال</option>';
+  }
+}
+
+async function executeBookingRequest(phone, officeId, chosenTime) {
+  const sObj = appState.sessions[phone];
+  if (!sObj || !sObj.token) return { success: false, msg: "جلسة غير صالحة" };
+  const p = sObj.payload || {};
+  if (!p.citizen_name) return { success: false, msg: "يرجى إدخال بيانات المواطن أولاً من تبويب البيانات" };
+
+  const fams = (p.family_members || []).map(f => ({
+    citizen_name: f.citizen_name || "",
+    citizen_name_2: f.citizen_name_2 || "",
+    citizen_name_3: f.citizen_name_3 || "",
+    citizen_surname: f.citizen_surname || "-",
+    citizen_mother_name: f.citizen_mother_name || "",
+    citizen_dob: f.citizen_dob || "2005-05-05",
+    citizen_gender: parseInt(f.citizen_gender || 0),
+    citizen_national_id: f.citizen_national_id || "",
+    relationship: 6
+  }));
+
+  const bookingPayload = {
+    office_uuid: OFFICES[officeId].uuid,
+    country: "العراق",
+    city: PROVINCES_MAP[OFFICES[officeId].province] || "بغداد",
+    office: OFFICES[officeId].name,
+    booking_date: chosenTime,
+    citizen_name: p.citizen_name || "",
+    citizen_name_2: p.citizen_name_2 || "",
+    citizen_name_3: p.citizen_name_3 || "",
+    citizen_surname: p.citizen_surname || "-",
+    citizen_phone_number: phone,
+    citizen_national_id: p.citizen_national_id || "",
+    citizen_dob: p.citizen_dob || "",
+    citizen_gender: String(p.citizen_gender ?? "0"),
+    citizen_mother_name: p.citizen_mother_name || "",
+    citizen_family: String(fams.length),
+    family_members: fams
+  };
+
+  const res = await nativeFetch("POST", "/booking/api/booking", sObj.token, JSON.stringify(bookingPayload), "application/json; charset=UTF-8");
+  try {
+    const rJson = JSON.parse(res.body || "{}");
+    const msg = rJson.message || res.error || "تم الرد";
+    if (res.status === 200 || msg.includes("حديث مثبت") || msg.includes("مسبق") || msg.includes("نجاح")) {
+      appState.records.unshift({
+        phone, office_name: OFFICES[officeId].name, booking_date: chosenTime,
+        timestamp: new Date().toLocaleString("ar-IQ")
+      });
+      persistRecords();
+      return { success: true, msg: "✅ " + msg };
+    }
+    return { success: false, msg: "❌ " + msg };
+  } catch (e) {
+    return { success: false, msg: "❌ " + (res.error || "خطأ في الاتصال") };
+  }
+}
+
+async function submitSingleBooking() {
+  const phone = document.getElementById("bookPhone").value;
+  const officeId = document.getElementById("bookOffice").value;
+  const slotKey = document.getElementById("bookSlot").value;
+  if (!phone || !officeId || !slotKey || !currentSlotsMap[slotKey]) {
+    showAlert("bookingAlert", "error", "اختر الجلسة والدائرة والتاريخ والساعة أولاً");
+    return;
+  }
+  const btn = document.getElementById("btnBookNow");
+  btn.disabled = true; btn.textContent = "⏳ جاري تنفيذ الحجز...";
+  const out = await executeBookingRequest(phone, officeId, currentSlotsMap[slotKey]);
+  btn.disabled = false; btn.textContent = "🚀 تأكيد الحجز وتنفيذه الآن";
+  showAlert("bookingAlert", out.success ? "success" : "error", out.msg);
+}
+
+function toggleContinuousPanel() {
+  const panel = document.getElementById("continuousPanel");
+  panel.style.display = panel.style.display === "block" ? "none" : "block";
+}
+
+function to24h(t12) {
+  const [time, ampm] = t12.split(" ");
+  let [h, m] = time.split(":");
+  let hh = parseInt(h, 10);
+  if (ampm === "PM" && hh < 12) hh += 12;
+  if (ampm === "AM" && hh === 12) hh = 0;
+  return String(hh).padStart(2, "0") + ":" + m + ":00";
+}
+
+function startContinuous() {
+  const phone = document.getElementById("bookPhone").value;
+  const officeId = document.getElementById("bookOffice").value;
+  const day = document.getElementById("contDate").value;
+  const sec = Math.max(1, parseInt(document.getElementById("contInterval").value || "4", 10));
+  const maxAtt = parseInt(document.getElementById("contMaxAttempts").value || "0", 10);
+  const selected = Array.from(document.getElementById("contSlotsSelect").selectedOptions).map(o => o.value);
+
+  if (!phone || !officeId || !day || !selected.length) {
+    showAlert("bookingAlert", "error", "حدد الجلسة والدائرة والتاريخ المستهدف ووقتاً واحداً على الأقل");
+    return;
+  }
+  contAttempts = 0;
+  document.getElementById("btnStartCont").style.display = "none";
+  document.getElementById("btnStopCont").style.display = "block";
+  showAlert("bookingAlert", "info", "🔄 بدأ الحجز المستمر...");
+
+  const runAttempt = async () => {
+    if (maxAtt > 0 && contAttempts >= maxAtt) {
+      stopContinuous();
+      showAlert("bookingAlert", "error", "⏹️ انتهى عدد المحاولات المحدد");
+      return;
+    }
+    contAttempts++;
+    const pick = selected[Math.floor(Math.random() * selected.length)];
+    const fullTime = day + " " + to24h(pick);
+    const out = await executeBookingRequest(phone, officeId, fullTime);
+    if (out.success) {
+      stopContinuous();
+      showAlert("bookingAlert", "success", `🎯 تم الحجز بنجاح بعد ${contAttempts} محاولة! (${fullTime})`);
+    } else {
+      showAlert("bookingAlert", "info", `🔄 محاولة #${contAttempts} (${pick}): ${out.msg}`);
+    }
+  };
+  runAttempt();
+  contTimer = setInterval(runAttempt, sec * 1000);
+}
+
+function stopContinuous() {
+  if (contTimer) clearInterval(contTimer);
+  contTimer = null;
+  document.getElementById("btnStartCont").style.display = "block";
+  document.getElementById("btnStopCont").style.display = "none";
+}
+
+// Citizen Form
+function loadCitizenForm() {
+  const phone = document.getElementById("citPhone").value;
+  const wrap = document.getElementById("citizenFormWrap");
+  if (!phone || !appState.sessions[phone]) { wrap.style.display = "none"; return; }
+  wrap.style.display = "block";
+  const p = appState.sessions[phone].payload || {};
+  document.getElementById("cName").value = p.citizen_name || "";
+  document.getElementById("cName2").value = p.citizen_name_2 || "";
+  document.getElementById("cName3").value = p.citizen_name_3 || "";
+  document.getElementById("cSurname").value = p.citizen_surname || "-";
+  document.getElementById("cMother").value = p.citizen_mother_name || "";
+  document.getElementById("cDob").value = p.citizen_dob || "1995-01-01";
+  document.getElementById("cGender").value = String(p.citizen_gender ?? 0);
+  document.getElementById("cNid").value = p.citizen_national_id || "";
+  const fams = p.family_members || [];
+  document.getElementById("cFamCount").value = String(Math.min(9, fams.length));
+  renderFamilyInputs(fams);
+}
+
+function renderFamilyInputs(existingList) {
+  const count = parseInt(document.getElementById("cFamCount").value || "0", 10);
+  const area = document.getElementById("familyInputsArea");
+  const list = Array.isArray(existingList) ? existingList : [];
+  let html = "";
+  for (let i = 0; i < count; i++) {
+    const f = list[i] || {};
+    html += `<div class="person-box">
+      <div class="person-head"><strong>📌 الفرد التابع (${i + 1})</strong></div>
+      <div class="row-2">
+        <div><label>الاسم الأول</label><input id="fn_${i}" value="${f.citizen_name || ''}"></div>
+        <div><label>اسم الأب</label><input id="fn2_${i}" value="${f.citizen_name_2 || ''}"></div>
+        <div><label>اسم الجد</label><input id="fn3_${i}" value="${f.citizen_name_3 || ''}"></div>
+        <div><label>اللقب</label><input id="fsur_${i}" value="${f.citizen_surname || '-'}"></div>
+        <div><label>اسم الأم</label><input id="fm_${i}" value="${f.citizen_mother_name || ''}"></div>
+        <div><label>تاريخ الميلاد</label><input type="date" id="fdob_${i}" value="${f.citizen_dob || '2005-05-05'}"></div>
+        <div><label>الجنس</label><select id="fgen_${i}"><option value="0" ${(f.citizen_gender||0)==0?'selected':''}>ذكر</option><option value="1" ${(f.citizen_gender||0)==1?'selected':''}>أنثى</option></select></div>
+        <div><label>الرقم الوطني</label><input id="fnid_${i}" dir="ltr" value="${f.citizen_national_id || ''}"></div>
+      </div>
+    </div>`;
+  }
+  area.innerHTML = html;
+}
+
+function saveCitizenForm() {
+  const phone = document.getElementById("citPhone").value;
+  if (!phone) return;
+  const count = parseInt(document.getElementById("cFamCount").value || "0", 10);
+  const fams = [];
+  for (let i = 0; i < count; i++) {
+    const name = document.getElementById(`fn_${i}`).value.trim();
+    if (name) {
+      fams.push({
+        citizen_name: name,
+        citizen_name_2: document.getElementById(`fn2_${i}`).value.trim(),
+        citizen_name_3: document.getElementById(`fn3_${i}`).value.trim(),
+        citizen_surname: document.getElementById(`fsur_${i}`).value.trim() || "-",
+        citizen_mother_name: document.getElementById(`fm_${i}`).value.trim(),
+        citizen_dob: document.getElementById(`fdob_${i}`).value || "2005-05-05",
+        citizen_gender: parseInt(document.getElementById(`fgen_${i}`).value || "0", 10),
+        citizen_national_id: document.getElementById(`fnid_${i}`).value.trim(),
+        relationship: 6
+      });
+    }
+  }
+  appState.sessions[phone].payload = {
+    citizen_name: document.getElementById("cName").value.trim(),
+    citizen_name_2: document.getElementById("cName2").value.trim(),
+    citizen_name_3: document.getElementById("cName3").value.trim(),
+    citizen_surname: document.getElementById("cSurname").value.trim() || "-",
+    citizen_mother_name: document.getElementById("cMother").value.trim(),
+    citizen_dob: document.getElementById("cDob").value || "1995-01-01",
+    citizen_gender: parseInt(document.getElementById("cGender").value || "0", 10),
+    citizen_phone_number: phone,
+    citizen_national_id: document.getElementById("cNid").value.trim(),
+    citizen_family: fams.length,
+    family_members: fams
+  };
+  persistSessions();
+  showAlert("citizenAlert", "success", `✅ تم حفظ بيانات المواطن مع ${fams.length} فرد`);
+}
+
+// Bulk Text Parser
+function parseBulkText() {
+  const raw = (document.getElementById("bulkText").value || "")
+    .replace(/[\u200B\u200C\u200D\uFEFF\u2060]/g, "")
+    .replace(/\r\n/g, "\n").replace(/\r/g, "\n").trim();
+  if (!raw) { alert("الصق بيانات الأفراد أولاً"); return; }
+
+  const blocks = raw.split(/(?=^\s*الاسم\s*[:：]?\s+)/m).map(x => x.trim()).filter(Boolean);
+  const container = document.getElementById("bulkCardsList");
+  container.innerHTML = "";
+
+  blocks.forEach((block, idx) => {
+    const lines = block.split("\n").map(x => x.trim()).filter(Boolean);
+    let fullName = "", mother = "", nid = "", dob = "2005-05-05";
+    for (const line of lines) {
+      let m;
+      if ((m = line.match(/^الاسم\s*[:：]?\s*(.+)$/))) fullName = m[1].trim();
+      else if ((m = line.match(/^(?:الام|الأم)\s*[:：]?\s*(.+)$/))) mother = m[1].trim();
+      else if ((m = line.match(/^(?:الرقم الوطني|الوطني)\s*[:：]?\s*([0-9٠-٩۰-۹]+)$/))) nid = m[1].trim();
+      else if ((m = line.match(/^(?:تاريخ الميلاد|الميلاد)\s*[:：]?\s*(.+)$/))) dob = m[1].trim();
+      else if (/^\d{4}[-\/]\d{1,2}[-\/]\d{1,2}$/.test(line)) dob = line;
+    }
+    nid = nid.replace(/[٠-٩]/g, d => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)));
+    const dm = dob.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})$/);
+    if (dm) dob = `${dm[1]}-${dm[2].padStart(2,'0')}-${dm[3].padStart(2,'0')}`;
+
+    const parts = fullName.split(/\s+/).filter(Boolean);
+    const isPrimary = idx === 0;
+    container.innerHTML += `<div class="person-box bulk-card">
+      <div class="person-head">
+        <strong>${isPrimary ? '👤 المواطن الأساسي' : '📌 فرد عائلة #' + idx}</strong>
+        <span class="badge ${isPrimary ? 'main' : ''}">${isPrimary ? 'أساسي' : 'تابع'}</span>
+      </div>
+      <div class="row-2">
+        <div><label>الاسم الأول</label><input class="b-n1" value="${parts[0]||''}"></div>
+        <div><label>اسم الأب</label><input class="b-n2" value="${parts[1]||''}"></div>
+        <div><label>اسم الجد</label><input class="b-n3" value="${parts[2]||''}"></div>
+        <div><label>اللقب</label><input class="b-sur" value="${parts.length>3?parts.slice(3).join(' '):'-'}"></div>
+        <div><label>اسم الأم</label><input class="b-mot" value="${mother}"></div>
+        <div><label>الميلاد</label><input type="date" class="b-dob" value="${dob}"></div>
+        <div><label>الجنس</label><select class="b-gen"><option value="0">ذكر</option><option value="1">أنثى</option></select></div>
+        <div><label>الرقم الوطني</label><input class="b-nid" dir="ltr" value="${nid}"></div>
+      </div>
+    </div>`;
+  });
+  document.getElementById("bulkPreviewSection").style.display = blocks.length ? "block" : "none";
+}
+
+function saveBulkToSession() {
+  const phone = document.getElementById("bulkTargetSession").value;
+  if (!phone || !appState.sessions[phone]) { showAlert("bulkAlert", "error", "اختر الجلسة أولاً"); return; }
+  const cards = Array.from(document.querySelectorAll(".bulk-card")).map(c => ({
+    citizen_name: c.querySelector(".b-n1").value.trim(),
+    citizen_name_2: c.querySelector(".b-n2").value.trim(),
+    citizen_name_3: c.querySelector(".b-n3").value.trim(),
+    citizen_surname: c.querySelector(".b-sur").value.trim() || "-",
+    citizen_mother_name: c.querySelector(".b-mot").value.trim(),
+    citizen_dob: c.querySelector(".b-dob").value || "2005-05-05",
+    citizen_gender: parseInt(c.querySelector(".b-gen").value || "0", 10),
+    citizen_national_id: c.querySelector(".b-nid").value.trim(),
+    relationship: 6
+  })).filter(x => x.citizen_name);
+
+  if (!cards.length) { showAlert("bulkAlert", "error", "لا توجد بيانات صالحة"); return; }
+  const primary = cards[0];
+  const fams = cards.slice(1, 10);
+  appState.sessions[phone].payload = {
+    ...primary,
+    citizen_phone_number: phone,
+    citizen_family: fams.length,
+    family_members: fams
+  };
+  persistSessions();
+  showAlert("bulkAlert", "success", `✅ تم حفظ المواطن الأساسي + ${fams.length} فرد في الجلسة ${phone}`);
+}
+
+// Query Bookings + Receipt Card + Simple QR Canvas
+function drawSimpleQr(canvas, text) {
+  const ctx = canvas.getContext("2d");
+  const size = 180;
+  canvas.width = size; canvas.height = size;
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, size, size);
+  ctx.fillStyle = "#1e293b";
+  let hash = 2166136261;
+  for (let i = 0; i < text.length; i++) {
+    hash ^= text.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  const cells = 21;
+  const cell = Math.floor(size / cells);
+  for (let r = 0; r < cells; r++) {
+    for (let c = 0; c < cells; c++) {
+      const finder = (r < 7 && c < 7) || (r < 7 && c >= cells - 7) || (r >= cells - 7 && c < 7);
+      if (finder) {
+        const edge = r === 0 || r === 6 || c === 0 || c === 6 || r === cells-1 || r === cells-7 || c === cells-1 || c === cells-7;
+        const inner = (r >= 2 && r <= 4 && c >= 2 && c <= 4) || (r >= 2 && r <= 4 && c >= cells-5 && c <= cells-3) || (r >= cells-5 && r <= cells-3 && c >= 2 && c <= 4);
+        if (edge || inner) ctx.fillRect(c * cell, r * cell, cell, cell);
+      } else {
+        const bit = ((hash >>> ((r * cells + c) % 31)) ^ (r * 7 + c * 13 + text.charCodeAt((r + c) % text.length))) & 1;
+        if (bit) ctx.fillRect(c * cell, r * cell, cell, cell);
+      }
+    }
+  }
+}
+
+async function fetchUserBookings(showAll) {
+  const phone = document.getElementById("queryPhone").value;
+  if (!phone || !appState.sessions[phone]) { showAlert("queryAlert", "error", "اختر جلسة أولاً"); return; }
+  showAlert("queryAlert", "info", "⏳ جاري جلب الحجوزات...");
+  const res = await nativeFetch("GET", "/booking/api/booking/list", appState.sessions[phone].token);
+  const area = document.getElementById("bookingsResultArea");
+  area.innerHTML = "";
+  try {
+    const json = JSON.parse(res.body || "{}");
+    const list = json.data || [];
+    if (!list.length) { showAlert("queryAlert", "error", "لا توجد حجوزات مسجلة لهذا الرقم"); return; }
+    document.getElementById("queryAlert").className = "alert";
+    const items = showAll ? list : [list[list.length - 1]];
+    items.forEach((b, idx) => {
+      const fullName = [b.citizen_name, b.citizen_name_2, b.citizen_name_3, b.citizen_surname].filter(Boolean).join(" ");
+      const div = document.createElement("div");
+      div.className = "receipt-card";
+      div.innerHTML = `<div class="receipt-inner">
+        <div class="receipt-head">
+          <div class="receipt-icon">🛂</div>
+          <div>
+            <strong style="font-size:14px;">حجز الجواز العراقي الإلكتروني</strong>
+            <div style="font-size:12px;color:#64748b;">${b.booking_date || ''}</div>
+          </div>
+        </div>
+        <div class="receipt-row"><span>الاسم الكامل</span><strong>${fullName}</strong></div>
+        <div class="receipt-row"><span>رقم الهاتف</span><strong dir="ltr">${b.citizen_phone || phone}</strong></div>
+        <div class="receipt-row"><span>عدد أفراد الأسرة</span><strong>${b.citizen_family ?? 0}</strong></div>
+        <div class="receipt-box"><small>البلد والمدينة</small><div>${b.country ? b.country.name : 'العراق'} - ${b.city ? b.city.name : ''}</div></div>
+        <div class="receipt-box"><small>المكتب والوزارة</small><div>${b.office ? b.office.name : ''} - ${b.ministry ? b.ministry.name : 'وزارة الداخلية'}</div></div>
+        <div class="qr-wrap">
+          <canvas id="qrCanvas_${idx}"></canvas>
+          <div style="font-size:10px;color:#64748b;margin-top:4px;" dir="ltr">${b.uuid || ''}</div>
+        </div>
+      </div>`;
+      area.appendChild(div);
+      if (b.uuid) drawSimpleQr(document.getElementById(`qrCanvas_${idx}`), b.uuid);
+    });
+  } catch (e) {
+    showAlert("queryAlert", "error", "❌ فشل الاستعلام: " + (res.error || "خطأ في الشبكة"));
+  }
+}
+
+// Settings & Import/Export
+function saveAppSettings() {
+  const fb = document.getElementById("setFirebaseToken").value.trim();
+  const px = document.getElementById("setProxyUrl").value.trim();
+  const en = document.getElementById("setProxyEnabled").checked;
+  appState.firebase_token = fb;
+  appState.proxy_url = px;
+  appState.proxy_enabled = en;
+  if (window.AndroidBridge) AndroidBridge.saveSettings(fb, px, en);
+  updateProxyBadge();
+  showAlert("settingsAlert", "success", "✅ تم حفظ الإعدادات بنجاح");
+}
+
+function updateProxyBadge() {
+  const pill = document.getElementById("proxyStatusPill");
+  if (appState.proxy_enabled && appState.proxy_url) {
+    pill.textContent = "🟢 بروكسي مفعل";
+  } else {
+    pill.textContent = "🟡 بدون بروكسي";
+  }
+}
+
+function exportSessionsJson() {
+  const txt = JSON.stringify(appState.sessions, null, 2);
+  if (window.AndroidBridge) AndroidBridge.copyToClipboard(txt);
+}
+
+function importSessionsJson() {
+  try {
+    const parsed = JSON.parse(document.getElementById("importJsonBox").value.trim());
+    let added = 0;
+    for (const [k, v] of Object.entries(parsed)) {
+      if (v && v.token) {
+        let clean = k.replace(/\s+/g, "").replace(/^\+/, "");
+        if (clean.startsWith("00964")) clean = "0" + clean.slice(5);
+        else if (clean.startsWith("964")) clean = "0" + clean.slice(3);
+        appState.sessions[clean] = { token: v.token, payload: v.payload || {} };
+        added++;
+      }
+    }
+    persistSessions();
+    showAlert("settingsAlert", "success", `✅ تم دمج ${added} جلسة بنجاح`);
+  } catch (e) {
+    showAlert("settingsAlert", "error", "❌ صيغة JSON غير صالحة");
+  }
+}
+
+window.addEventListener("DOMContentLoaded", () => {
+  initProvinces();
+  if (window.AndroidBridge) {
+    try {
+      appState = JSON.parse(AndroidBridge.getInitialState());
+    } catch (e) {}
+  }
+  document.getElementById("setFirebaseToken").value = appState.firebase_token || "";
+  document.getElementById("setProxyUrl").value = appState.proxy_url || "";
+  document.getElementById("setProxyEnabled").checked = !!appState.proxy_enabled;
+  updateProxyBadge();
+  refreshAllDropdowns();
+});
+</script>
+</body>
+</html>
